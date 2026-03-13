@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TSC PC Hardware TA</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #e9ecef; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        #chat-container { width: 400px; background: white; border-radius: 15px; box-shadow: 0 10px 25px rgba(0,0,0,0.1); overflow: hidden; display: flex; flex-direction: column; }
+        #header { background: #005a9c; color: white; padding: 20px; text-align: center; font-weight: bold; }
+        #chat-box { height: 400px; overflow-y: auto; padding: 20px; display: flex; flex-direction: column; gap: 10px; }
+        .msg { padding: 10px 15px; border-radius: 18px; max-width: 80%; font-size: 14px; line-height: 1.4; }
+        .ta { background: #f1f0f0; align-self: flex-start; border-bottom-left-radius: 2px; }
+        .user { background: #005a9c; color: white; align-self: flex-end; border-bottom-right-radius: 2px; }
+        #input-area { display: flex; border-top: 1px solid #eee; padding: 10px; background: #fff; }
+        input { flex: 1; border: none; padding: 10px; outline: none; }
+        button { background: #005a9c; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div id="chat-container">
+    <div id="header">🛠️ PC Hardware 24/7 TA</div>
+    <div id="chat-box" id="chatBox">
+        <div class="msg ta">Hello! I'm Professor Ibarra's digital assistant. How can I help with your lab today?</div>
+    </div>
+    <div id="input-area">
+        <input type="text" id="userInput" placeholder="Ask a question..." onkeypress="if(event.key === 'Enter') sendMessage()">
+        <button onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbw5tfcWJvSX67gthddnRVx8JYz1axnqNixRpwPMugrapGt7d2m3WtohzNkd8Xi3Q1XyPA/exec";
+
+    async function sendMessage() {
+        const input = document.getElementById('userInput');
+        const box = document.getElementById('chat-box');
+        const text = input.value.trim();
+        if (!text) return;
+
+        // Add user message
+        box.innerHTML += `<div class="msg user">${text}</div>`;
+        input.value = '';
+        box.scrollTop = box.scrollHeight;
+
+        // Add loading indicator
+        const loadingId = "loading-" + Date.now();
+        box.innerHTML += `<div class="msg ta" id="${loadingId}">...</div>`;
+
+        try {
+            const response = await fetch(SCRIPT_URL, {
+                method: 'POST',
+                body: JSON.stringify({ message: text })
+            });
+            const data = await response.json();
+            document.getElementById(loadingId).innerText = data.reply;
+        } catch (error) {
+            document.getElementById(loadingId).innerText = "Sorry, I'm having trouble connecting to the brain.";
+        }
+        box.scrollTop = box.scrollHeight;
+    }
+</script>
+</body>
+</html>
